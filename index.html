@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Manage your daily tasks efficiently with My Task Manager.">
+
+    <title>My Task Manager</title>
+</head>
+
+<body>
+    <main class="auth-shell" id="authShell">
+        <section class="auth-card" aria-labelledby="authTitle">
+            <div class="auth-brand">
+                <span class="brand-mark">✓</span>
+                <div>
+                    <h1 id="authTitle">Welcome back</h1>
+                    <p id="authSubtitle">Sign in to manage your tasks.</p>
+                </div>
+            </div>
+            <div class="auth-tabs" role="tablist" aria-label="Account access">
+                <button type="button" class="auth-tab active" id="showLoginBtn" role="tab">Login</button>
+                <button type="button" class="auth-tab" id="showRegisterBtn" role="tab">Create account</button>
+            </div>
+            <p class="demo-notice">Demo mode: accounts and tasks are stored only in this browser.</p>
+            <p class="auth-error" id="authError" role="alert" hidden></p>
+
+            <form id="loginForm" class="auth-form">
+                <label>
+                    <span>Email</span>
+                    <input type="email" id="loginEmail" autocomplete="email" required>
+                </label>
+                <label>
+                    <span>Password</span>
+                    <input type="password" id="loginPassword" autocomplete="current-password" required>
+                </label>
+                <div class="login-options">
+                    <label class="remember-option"><input type="checkbox" id="rememberMe"> <span>Remember me</span></label>
+                    <button type="button" class="text-button" id="forgotPasswordBtn">Forgot password?</button>
+                </div>
+                <button type="submit" class="auth-submit">Login</button>
+                <p class="auth-switch">Don't have an account? <button type="button" class="text-button" id="loginToRegisterBtn">Create one</button></p>
+            </form>
+
+            <form id="registerForm" class="auth-form" hidden>
+                <label>
+                    <span>Full name</span>
+                    <input type="text" id="registerName" autocomplete="name" required maxlength="100">
+                </label>
+                <label>
+                    <span>Email</span>
+                    <input type="email" id="registerEmail" autocomplete="email" required>
+                </label>
+                <label>
+                    <span>Password</span>
+                    <input type="password" id="registerPassword" autocomplete="new-password" minlength="8" required>
+                </label>
+                <label>
+                    <span>Confirm password</span>
+                    <input type="password" id="confirmPassword" autocomplete="new-password" minlength="8" required>
+                </label>
+                <button type="submit" class="auth-submit">Create account</button>
+                <p class="auth-switch">Already registered? <button type="button" class="text-button" id="registerToLoginBtn">Login</button></p>
+            </form>
+        </section>
+    </main>
+
+    <div class="app-shell" hidden>
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <span class="brand-mark">✓</span>
+                <strong>Task Manager</strong>
+            </div>
+            <nav class="sidebar-nav" aria-label="Task views">
+                <button type="button" class="nav-item active" data-view="active" data-nav="dashboard"><span>▦</span> Dashboard</button>
+                <button type="button" class="nav-item" data-view="active" data-nav="all"><span>▤</span> My Tasks</button>
+                <button type="button" class="nav-item" data-view="active" data-nav="today"><span>◷</span> Today</button>
+                <button type="button" class="nav-item" data-view="active" data-nav="upcoming"><span>□</span> Upcoming</button>
+                <button type="button" class="nav-item" data-view="active" data-nav="completed"><span>✓</span> Completed</button>
+                <button type="button" class="nav-item" data-view="active" data-nav="categories"><span>⌑</span> Categories</button>
+                <button type="button" class="nav-item" data-view="archived" data-nav="archived"><span>▣</span> Archive</button>
+                <button type="button" class="nav-item" data-view="active" data-nav="settings"><span>⚙</span> Settings</button>
+            </nav>
+        </aside>
+
+        <main class="container">
+            <header class="app-header">
+                <button type="button" class="menu-button" id="menuButton" aria-label="Toggle sidebar">☰</button>
+                <div>
+                    <h1>My Task Manager</h1>
+                    <p>Manage your daily tasks efficiently.</p>
+                </div>
+                <div class="header-actions">
+                    <button type="button" id="exportJsonBtn" class="secondary-button" aria-label="Export tasks as JSON" title="Export JSON">⇧ <span>Export JSON</span></button>
+                    <button type="button" id="exportCsvBtn" class="secondary-button" aria-label="Export tasks as CSV" title="Export CSV">▤ <span>Export CSV</span></button>
+                    <button type="button" id="themeToggle" class="secondary-button" aria-label="Toggle dark mode" title="Toggle theme">◐ <span>Theme</span></button>
+                </div>
+                <div class="account-actions">
+                    <span id="userDisplayName"></span>
+                    <button type="button" id="logoutBtn" class="secondary-button">Logout</button>
+                </div>
+            </header>
+
+        <section class="add-task-panel dashboard-only" aria-label="Add a new task">
+            <div class="task-form-row">
+                <input type="text" id="taskInput" placeholder="What needs to be done?" aria-label="Task title" autocomplete="off">
+                <button type="button" id="addTaskBtn">Add Task</button>
+            </div>
+            <div class="task-options">
+                <label>
+                    <span>Priority</span>
+                    <select id="taskPriority" aria-label="Task priority">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Category</span>
+                    <select id="taskCategory" aria-label="Task category">
+                        <option value="Work">Work</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Shopping">Shopping</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Due date</span>
+                    <input type="date" id="taskDueDate" aria-label="Task due date">
+                </label>
+            </div>
+            <div class="task-options second-row">
+                <label>
+                    <span>Repeats</span>
+                    <select id="taskRecurrence" aria-label="Task recurrence">
+                        <option value="None">None</option>
+                        <option value="Daily">Daily</option>
+                        <option value="Weekly">Weekly</option>
+                        <option value="Monthly">Monthly</option>
+                    </select>
+                </label>
+            </div>
+            <textarea id="taskNotes" class="task-notes" placeholder="Add a note..." aria-label="Task notes"></textarea>
+        </section>
+
+        <section class="task-stats dashboard-only" aria-label="Task statistics">
+            <div class="stat-card">
+                <div class="stat-icon purple">▦</div>
+                <div>
+                <span>Total Tasks</span>
+                <h2 id="totalTasks">0</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <div>
+                <span>Completed</span>
+                <h2 id="completedTasks">0</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">◷</div>
+                <div>
+                <span>Pending</span>
+                <h2 id="pendingTasks">0</h2>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red">!</div>
+                <div>
+                <span>Overdue</span>
+                <h2 id="overdueTasks">0</h2>
+                </div>
+            </div>
+        </section>
+
+        <section class="progress-section dashboard-only" aria-label="Overall progress">
+            <div class="progress-heading">
+                <span>Overall completion</span>
+                <strong id="progressPercent">0%</strong>
+            </div>
+            <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+        </section>
+
+        <section class="controls" aria-label="Search and filter tasks">
+            <label class="search-box">
+                <span aria-hidden="true">&#128269;</span>
+                <input type="search" id="searchInput" placeholder="Search tasks..." aria-label="Search tasks">
+            </label>
+            <select id="statusFilter">
+    <option value="Pending" selected>Pending tasks</option>
+    <option value="All">All tasks</option>
+    <option value="Completed">Completed</option>
+</select>
+            <select id="categoryFilter" aria-label="Filter by category">
+                <option value="All">All categories</option>
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+                <option value="Shopping">Shopping</option>
+            </select>
+            <select id="priorityFilter" aria-label="Filter by priority">
+                <option value="All">All priorities</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+            </select>
+            <select id="sortTasks" aria-label="Sort tasks">
+                <option value="created">Newest first</option>
+                <option value="dueDate">Due date</option>
+                <option value="priority">Priority</option>
+                <option value="title">Title</option>
+            </select>
+        </section>
+
+        <div class="view-toolbar">
+            <div class="view-tabs" role="tablist" aria-label="Task view">
+                <button type="button" class="view-tab active" id="listViewBtn" role="tab">List</button>
+                <button type="button" class="view-tab" id="calendarViewBtn" role="tab">Calendar</button>
+            </div>
+            <div class="bulk-actions" id="bulkActions">
+                <span id="selectedCount">0 selected</span>
+                <button type="button" id="bulkCompleteBtn">Complete</button>
+                <button type="button" id="bulkArchiveBtn">Archive</button>
+                <button type="button" id="bulkDeleteBtn" class="danger">Delete</button>
+            </div>
+        </div>
+
+        <section class="task-list">
+            <div class="list-heading">
+                <h2>My Tasks</h2>
+                <span id="visibleCount">0 tasks</span>
+            </div>
+            <ul id="taskList"></ul>
+            <div id="calendarView" class="calendar-view" hidden></div>
+        </section>
+        </main>
+    </div>
+
+    <dialog id="deleteDialog" class="delete-dialog">
+        <form method="dialog">
+            <h2>Delete task?</h2>
+            <p id="deleteMessage">This action cannot be undone.</p>
+            <div class="dialog-actions">
+                <button value="cancel" class="cancel-delete">Cancel</button>
+                <button value="confirm" class="confirm-delete">Delete</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
