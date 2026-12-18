@@ -5,17 +5,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="Manage your daily tasks efficiently with My Task Manager.">
+    <meta name="description" content="Organize tasks, share boards, and keep work moving with FlowBoard.">
 
-    <title>My Task Manager</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <title>FlowBoard</title>
 </head>
 
 <body>
-    <main class="auth-shell" id="authShell">
+    <div class="startup-shell" id="startupShell" role="status" aria-live="polite">
+        <span class="startup-spinner" aria-hidden="true"></span>
+        <p>Loading your board…</p>
+    </div>
+    <main class="auth-shell" id="authShell" hidden>
         <section class="auth-card" aria-labelledby="authTitle">
             <div class="auth-brand">
                 <span class="brand-mark">✓</span>
                 <div>
+                    <strong class="auth-brand-name">FlowBoard</strong>
                     <h1 id="authTitle">Welcome back</h1>
                     <p id="authSubtitle">Sign in to manage your tasks.</p>
                 </div>
@@ -24,7 +30,7 @@
                 <button type="button" class="auth-tab active" id="showLoginBtn" role="tab">Login</button>
                 <button type="button" class="auth-tab" id="showRegisterBtn" role="tab">Create account</button>
             </div>
-            <p class="demo-notice">Demo mode: accounts and tasks are stored only in this browser.</p>
+            <p class="demo-notice">Sign in to access your boards and shared team tasks.</p>
             <p class="auth-error" id="authError" role="alert" hidden></p>
 
             <form id="loginForm" class="auth-form">
@@ -37,7 +43,6 @@
                     <input type="password" id="loginPassword" autocomplete="current-password" required>
                 </label>
                 <div class="login-options">
-                    <label class="remember-option"><input type="checkbox" id="rememberMe"> <span>Remember me</span></label>
                     <button type="button" class="text-button" id="forgotPasswordBtn">Forgot password?</button>
                 </div>
                 <button type="submit" class="auth-submit">Login</button>
@@ -71,7 +76,7 @@
         <aside class="sidebar" id="sidebar">
             <div class="brand">
                 <span class="brand-mark">✓</span>
-                <strong>Task Manager</strong>
+                <strong>FlowBoard</strong>
             </div>
             <nav class="sidebar-nav" aria-label="Task views">
                 <button type="button" class="nav-item active" data-view="active" data-nav="dashboard"><span>▦</span> Dashboard</button>
@@ -82,6 +87,8 @@
                 <button type="button" class="nav-item" data-view="active" data-nav="categories"><span>⌑</span> Categories</button>
                 <button type="button" class="nav-item" data-view="archived" data-nav="archived"><span>▣</span> Archive</button>
                 <button type="button" class="nav-item" data-view="active" data-nav="settings"><span>⚙</span> Settings</button>
+                <button type="button" class="nav-item admin-only-nav" id="teamNav" data-view="active" data-nav="team" hidden><span>♙</span> Team</button>
+                <button type="button" class="nav-item admin-only-nav" id="activityNav" data-view="active" data-nav="activity" hidden><span>◷</span> Activity</button>
             </nav>
         </aside>
 
@@ -89,7 +96,7 @@
             <header class="app-header">
                 <button type="button" class="menu-button" id="menuButton" aria-label="Toggle sidebar">☰</button>
                 <div>
-                    <h1>My Task Manager</h1>
+                    <h1>FlowBoard</h1>
                     <p>Manage your daily tasks efficiently.</p>
                 </div>
                 <div class="header-actions">
@@ -98,6 +105,8 @@
                     <button type="button" id="themeToggle" class="secondary-button" aria-label="Toggle dark mode" title="Toggle theme">◐ <span>Theme</span></button>
                 </div>
                 <div class="account-actions">
+                    <select id="boardSelector" aria-label="Choose board" hidden></select>
+                    <button type="button" id="shareBoardBtn" class="secondary-button" hidden>Share board</button>
                     <span id="userDisplayName"></span>
                     <button type="button" id="logoutBtn" class="secondary-button">Logout</button>
                 </div>
@@ -131,6 +140,12 @@
                 </label>
             </div>
             <div class="task-options second-row">
+                <label id="taskAssigneeField" hidden>
+                    <span>Assign to</span>
+                    <select id="taskAssignee" aria-label="Assign task to employee">
+                        <option value="">Unassigned</option>
+                    </select>
+                </label>
                 <label>
                     <span>Repeats</span>
                     <select id="taskRecurrence" aria-label="Task recurrence">
@@ -216,6 +231,7 @@
         <div class="view-toolbar">
             <div class="view-tabs" role="tablist" aria-label="Task view">
                 <button type="button" class="view-tab active" id="listViewBtn" role="tab">List</button>
+                <button type="button" class="view-tab" id="boardViewBtn" role="tab">Board</button>
                 <button type="button" class="view-tab" id="calendarViewBtn" role="tab">Calendar</button>
             </div>
             <div class="bulk-actions" id="bulkActions">
@@ -232,7 +248,43 @@
                 <span id="visibleCount">0 tasks</span>
             </div>
             <ul id="taskList"></ul>
+            <div id="boardView" class="board-view" hidden></div>
             <div id="calendarView" class="calendar-view" hidden></div>
+        </section>
+
+        <section class="team-view" id="teamView" hidden>
+            <header class="team-page-header">
+                <div>
+                    <h2>Team profiles</h2>
+                    <p>Manage your board members, access roles, and display names.</p>
+                </div>
+                <button type="button" class="team-invite-button" id="teamInviteBtn">＋ Invite member</button>
+            </header>
+            <div class="team-summary" id="teamSummary"></div>
+            <div class="team-members-grid" id="teamMembersGrid"></div>
+            <section class="team-pending-section">
+                <div class="team-pending-heading">
+                    <div>
+                        <h3>Pending invitations</h3>
+                        <p>Invites appear here until the invited person joins the board.</p>
+                    </div>
+                </div>
+                <div class="team-pending-list" id="teamPendingList"></div>
+            </section>
+        </section>
+        <section class="team-view activity-view" id="activityView" hidden>
+            <header class="team-page-header">
+                <div>
+                    <h2>Task activity</h2>
+                    <p>Recent changes made by members of this board.</p>
+                </div>
+                <button type="button" class="team-invite-button" id="refreshActivityBtn">Refresh</button>
+            </header>
+            <label class="activity-filter">Member
+                <select id="activityMemberFilter"><option value="">All members</option></select>
+            </label>
+            <div class="team-summary" id="activitySummary" aria-live="polite"></div>
+            <div class="activity-list" id="activityList"></div>
         </section>
         </main>
     </div>

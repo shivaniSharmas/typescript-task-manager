@@ -1,0 +1,2 @@
+[functions.send-board-invite]
+verify_jwt = true
