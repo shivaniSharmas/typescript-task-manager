@@ -1264,6 +1264,7 @@ async function loadActivityPage(quiet = false): Promise<void> {
 
 async function renderTeamPage(): Promise<void> {
     if (!teamMembersGrid || !teamSummary || !teamPendingList || !currentUser || currentUser.role !== 'admin') return;
+    const viewerId = currentUser.id;
     const boardId = currentBoardId;
     teamMembersGrid.replaceChildren();
     teamPendingList.replaceChildren();
@@ -1293,7 +1294,7 @@ async function renderTeamPage(): Promise<void> {
                 option.selected = value === member.role;
                 rolePicker.appendChild(option);
             });
-            rolePicker.disabled = member.userId === currentUser.id;
+            rolePicker.disabled = member.userId === viewerId;
             rolePickerLabelAppend(roleLabel, rolePicker);
             rolePicker.addEventListener('change', async () => {
                 rolePicker.disabled = true;
@@ -1311,7 +1312,7 @@ async function renderTeamPage(): Promise<void> {
             const actions = createElement('div', 'team-profile-actions');
             const editName = createElement('button', 'team-edit-name', 'Edit name');
             editName.type = 'button';
-            editName.disabled = member.userId === currentUser.id;
+            editName.disabled = member.userId === viewerId;
             editName.addEventListener('click', async () => {
                 const nextName = window.prompt('Update this member’s display name', member.name);
                 if (nextName === null) return;
@@ -1332,7 +1333,7 @@ async function renderTeamPage(): Promise<void> {
             });
             const remove = createElement('button', 'team-remove-member', 'Remove');
             remove.type = 'button';
-            remove.disabled = member.userId === currentUser.id;
+            remove.disabled = member.userId === viewerId;
             remove.addEventListener('click', async () => {
                 if (!window.confirm(`Remove ${member.email} from this board? Their account will remain active.`)) return;
                 remove.disabled = true;
